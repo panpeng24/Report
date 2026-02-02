@@ -1,0 +1,539 @@
+\documentclass[12pt,a4paper]{ctexart}
+
+
+% ==================================================
+% 1. 核心宏包加载
+% ==================================================
+\usepackage[table]{xcolor} 
+%\usepackage{xeCJK}        
+\usepackage{geometry}
+
+% 修复 \headheight 过小的问题，并相应调整 topmargin
+\geometry{
+    left=2cm,
+    right=2cm,
+    top=2.5cm,
+    bottom=2.5cm,
+    headheight=14pt,      % 解决警告的核心设置
+    includehead
+}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{amsmath, amssymb}
+\usepackage{siunitx}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage[version=4]{mhchem} 
+\usepackage{fancyhdr}          
+\usepackage[colorlinks=true, linkcolor=blue!50!black]{hyperref}
+
+% ==================================================
+% 2. 字体与样式设置 (修复粗体宋体警告)
+% ==================================================
+% 使用 AutoFakeBold 参数，当找不到粗体时自动生成伪粗体
+\setCJKmainfont[AutoFakeBold=2.5]{SimSun}   
+\setmainfont{Times New Roman}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small XGLS 检测光源产品部}
+\rhead{\small 实验方案 v1.1 (工程归档)}
+\cfoot{\thepage}
+
+% 定义勾选框
+\newcommand{\checkbox}[1]{\fboxsep=0pt\fbox{\rule{0pt}{1.5ex}\rule{1.5ex}{0pt}}\ifx#11\kern-1.5ex\textsf{\,V}\fi} 
+
+% ==================================================
+% 3. 文档正文
+% ==================================================
+\title{\textbf{检测光源多尺度污染测量方案}\\
+\vspace{0.5em}
+\large General Contamination Measurement Protocol (DPP/LRP/LDP)}
+
+\author{部门：检测光源产品部  \\ 编制：XXX， XXX}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+% --- 修订记录 ---
+\section*{修订记录}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|l|l|X|l|}
+\hline
+\rowcolor{gray!20} \textbf{版本} & \textbf{修订日期} & \textbf{变更说明} & \textbf{修订人} \\ \hline
+v1.0 & 2026-01-23 & 版本1.0 & 潘鹏 \\ \hline
+v1.1 & \today & \textbf{当前版本}：增加多平台多尺度污染分类矩阵 & 潘鹏 \\ \hline
+\end{tabularx}
+
+%\newpage
+\tableofcontents
+\newpage
+
+
+% ==================================================
+\section{实验基本信息与分类}
+% ==================================================
+
+\renewcommand{\arraystretch}{1.5}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\rowcolor{gray!15} \textbf{配置项} & \textbf{实验选择 (请勾选)} \\ \hline
+\textbf{光源平台} & $\square$ DPP (放电) \quad $\square$ LRP (激光) \quad $\square$ LDP (激光辅助放电) \\ \hline
+\textbf{污染类型} & $\square$ Debris (碎屑) \quad $\square$ Ions (离子) \quad $\square$ $H_2O/O_2/C_xH_y$ (释气) \\ \hline
+\end{tabularx}
+\end{table}
+
+% ==================================================
+\section{测量目标与适用范围}
+% ==================================================
+
+本文件定义检测光源平台（DPP / LRP / LDP）污染测量的统一工程方法，
+用于在受控条件下获取具有工程可比性的污染监控数据，
+支撑设计优化、风险评估与长期运行决策。
+
+\subsection{测量目标}
+
+\begin{itemize}
+  \item 建立跨平台统一的污染测量流程与数据结构
+  \item 监控污染随运行参数变化的趋势行为
+  \item 识别高风险运行工况与污染放大机制
+\end{itemize}
+
+\subsection{适用边界与限制}
+
+本方案适用于以下条件：
+
+\begin{itemize}
+  \item 光源运行处于准稳态或周期稳定工况
+  \item 真空系统无不可控泄漏
+  \item 测量探头完成标定且状态可追溯
+\end{itemize}
+
+以下情况需重新评估测量有效性：
+
+\begin{itemize}
+  \item 工装结构、材料或探头布置发生实质性变化
+  \item 引入新的工艺气体或运行模式
+  \item 探头或电子学系统发生维护或更换
+\end{itemize}
+
+
+% ==================================================
+\section{物理模型与判定指标}
+% ==================================================
+
+
+针对不同污染组分，其核心监控指标如下表所示：
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{} lllX @{}}
+\toprule
+\textbf{组分类别} & \textbf{主监测工具} & \textbf{物理量} & \textbf{判定准则} \\ \midrule
+\textbf{金属蒸汽/碎屑} & QCM & 厚度 or 质量变化 $\Delta m$ & 沉积率 $< x \SI{}{nm/h}~ or ~ x \SI{}{ng/cm^2.h}$ \\
+\textbf{高能离子} & Faraday Cup & 离子电流 $I_i$ & 溅射产额符合物理模型 \\
+\textbf{有机组分} & RGA & 分压 $P_{CxHy}$ & $m/z=50-100~\&~ 101-200 $ 背景增长控制 \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+% ==================================================
+\section{污染测量全链路影响因子分析}
+% ==================================================
+
+污染测量结果并非单一传感器读数，
+而是由污染生成、传输、探测及数据处理构成的完整系统响应。
+必须在全链路层面进行识别与控制。
+
+\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{p{3cm} p{5cm} p{5cm}}
+\toprule
+\textbf{链路层级} & \textbf{关键影响因子} & \textbf{工程风险} \\
+\midrule
+工装与几何 & 采样位置、视角、材料、温升 & 非等效沉积、二次释气 \\
+采样与传输 & 管路长度、冷点、压力区间 & 信号衰减、组分选择性损失 \\
+传感器 & 类型、安装角度、老化状态 & 灵敏度漂移、响应非线性 \\
+电子学 & 噪声、积分时间、同步精度 & 低信噪误判 \\
+算法处理 & 基线扣除、滤波、模型假设 & 虚假趋势或误校正 \\
+操作与环境 & 操作一致性、背景气体 & 数据不可比 \\
+\bottomrule
+\end{longtable}
+
+本方案要求在进行跨平台或跨工况对比前，
+显式确认上述关键因子处于等效或可控状态。
+
+
+% ==================================================
+\section{实验系统布置与环境控制}
+% ==================================================
+
+
+\subsection{传感器探头布置原则}
+\begin{itemize}
+%    \item \textbf{热隔离}：所有 QCM 探头必须配置独立的冷却水回路（\SI{22}{\celsius}）。
+    \item \textbf{视线路径}：对于 \ce{Sn} 蒸汽测量，QCM探头必须位于等离子体羽流的直视范围内。
+    \item \textbf{视线路径}：对于 \ce{Sn^+} 、\ce{Xe^+}离子测量，F-cup探头必须位于PF点的直视范围内。
+\end{itemize}
+
+% ==================================================
+\section{实验变量与控制参数}
+% ==================================================
+
+\subsection{固定参数}
+\begin{itemize}
+  \item 腔体清洁状态
+  \item 抽气配置与抽速
+  \item 基线采集时间
+\end{itemize}
+
+\subsection{变量参数}
+\begin{table}[H]
+\centering
+\begin{tabular}{l l l l l}
+\toprule
+参数 & 工况 A & 工况 B  & 工况 C & ……\\
+\midrule
+压力 & \SI{0.5}{Pa} & \SI{2}{Pa} & \SI{3}{Pa} & ……\\
+功率 & 500 W & 800 W & 800 W & ……\\
+气体 & Ar & Ar + N$_2$ & Xe & ……\\
+运行时间 & 10 min & 30 min & 30 min & …… \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==================================================
+\section{实验 SOP (模块化步骤)}
+% ==================================================
+
+\begin{enumerate}
+    \item \textbf{预热阶段}：真空度达到 \SI{3e-3}{Pa} @ LRP （参考全量程规:VPM-17); \SI{1.35e-3}{Pa} @ DPP; \SI{3e-3}{Pa} @ LDP 后开始基线记录。
+    \item \textbf{校准阶段}：示例：针对不同平台进行噪声功率谱密度（PSD）分析。
+    \item \textbf{采集阶段}：按照功率步进（Step-up）记录数据。
+\end{enumerate}
+
+详细流程参考xxx SOP。
+
+% ==================================================
+\section{数据记录与管理}
+% ==================================================
+
+\begin{itemize}
+  \item 原始数据禁止覆盖
+  \item 数据处理脚本需归档
+  \item 文件命名统一规范
+\end{itemize}
+
+% ==================================================
+%\section{平台间可比性与不确定度评估}
+% ==================================================
+%
+%\subsection{平台间可比性判定}
+%
+%在进行平台间或工况间数据对比前，
+%需满足以下最低条件：
+%
+%\begin{itemize}
+%  \item 探头类型、布置与标定参数一致
+%  \item 采样几何与运行压力区间等效
+%  \item 数据处理算法版本一致
+%\end{itemize}
+%
+%\textbf{若任一条件不满足，则结果仅作定性参考，不得用于定量工程结论。}
+%
+%\subsection{测量不确定度来源}
+%
+%污染测量不确定度主要来源于：
+%
+%\begin{itemize}
+%  \item 传感器灵敏度与电子学噪声
+%  \item 温度与压力波动
+%  \item 信号解耦模型假设
+%\end{itemize}
+%
+%关键结果应以平均值及不确定度形式给出，
+%用于支持工程决策判断。
+
+
+% ==================================================
+\section{风险评估与对策}
+% ==================================================
+
+\begin{table}[H]
+\centering
+\begin{tabular}{p{4cm} p{5cm} p{4cm} p{3cm}}
+\toprule
+风险因素 & 潜在影响 & 应对措施 & 发现阶段\\
+\midrule
+焊接/材料释气 & 假污染信号 & 预烘烤处理 & 设计阶段\\
+真空波动 & 数据噪声 & 延长稳定时间 & 实验阶段\\
+探头污染 & 数据失真 & 定期清洁校准 & 数据处理阶段\\
+…… & …… & …… \\
+\bottomrule
+\end{tabular}
+\end{table}
+% ==================================================
+% 沉积物成分多尺度离线分析 (Ex-situ Multi-scale Analysis)
+% ==================================================
+\section{沉积物成分离线分析与验证}
+
+为了对 QCM 原位监测数据进行物理/化学校准，需同步布置采样硅平片，建立“质量--成分--形貌--结构”四位一体的表征矩阵。
+
+\subsection{采样与预处理规范}
+\begin{itemize}
+    \item \textbf{基底选择}：选用 $\SI{10}{mm} \times \SI{10}{mm}$ 高纯单晶硅片（Si <100>）或超抛光石英片。
+    \item \textbf{同步性保证}：采样片需安装在专用支架（Coupon Holder）上，与 QCM 晶振面保持共面，确保通量（Flux）一致性。
+    \item \textbf{环境隔绝}：取出采样片时必须执行 \textbf{氮气吹扫并封装于真空/惰性气体采样袋}。针对 \ce{Sn} 蒸汽污染，需全程避光存放，防止光化学氧化干扰 XPS 价态判定。
+\end{itemize}
+
+\subsection{综合分析表征矩阵}
+
+
+
+\renewcommand{\arraystretch}{1.5}
+\begin{table}[H]
+\centering
+\small
+\caption{离线分析手段及工程验证目标}
+\begin{tabularx}{\textwidth}{|l|l|X|l|}
+\hline
+\rowcolor{gray!15} \textbf{分析手段} & \textbf{检测指标} & \textbf{核心工程价值} & \textbf{检测限/分辨率} \\ \hline
+\textbf{SEM/EDS} & 表面形貌/元素图谱 & 判定污染是均匀成膜还是颗粒（Debris）喷溅 & \SI{10}{nm} / \SI{0.1}{\%} \\ \hline
+\textbf{XPS} & 化学价态与组分 & 区分金属 \ce{Sn^0} 与 \ce{SnO_x}，评估有机物碳化程度 & \SI{0.1}{at.\%} \\ \hline
+\textbf{AFM} & 纳米级粗糙度 & 量化污染导致的散射损耗（TIS），建立镜面寿命模型 & \SI{0.1}{\angstrom} \\ \hline
+\textbf{台阶仪} & 物理厚度 ($d$) & 通过 $d$ 与 QCM 质量 $m$ 拟合沉积层真实密度 $\rho$ & \SI{1}{nm} \\ \hline
+\textbf{ICP-MS} & 金属痕量全量化 & 作为绝对标尺校准 QCM 灵敏度系数，识别杂质元素 & ppt ~ ppb \\ \hline
+\textbf{TEM} & 界面与原子结构 & 观测污染层与基底扩散（FIB 制样），判定晶态 & \textbf{\SI{0.1}{nm}} \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{多源数据交叉校准逻辑 (Cross-Calibration)}
+
+
+
+实验结论必须通过以下逻辑校验：
+\begin{enumerate}
+    \item \textbf{密度校准}：利用台阶仪测得的厚度 $d_{Step}$ 与 QCM 测得的单位面积质量 $m_{QCM}$，计算污染层表观密度 $\rho_{eff} = m/d$。
+    \item \textbf{质量守恒}：对比 ICP-MS 测得的金属元素总量 $M_{metal}$ 与 QCM 累积质量 $M_{total}$。若 $M_{metal} / M_{total} < 70\%$，需自 RGA 历史数据中追溯有机组分（\ce{CxHy}）的贡献。
+    \item \textbf{原子级分析}：利用 TEM 观测界面层是否有基底原子扩散（如 \ce{Ru} 层穿透），评估等离子体高能离子的损伤深度。
+\end{enumerate}
+
+% ==================================================
+\section{结果输出与工程决策接口}
+% ==================================================
+实验结果以图表、对比表及工程结论形式输出，所有文档与数据需纳入项目数据库长期保存。
+污染测量结果应直接服务于工程决策，
+包括但不限于：
+
+\begin{itemize}
+  \item 光源运行参数优化
+  \item 工装材料或结构调整
+  \item 污染防护与清洁周期制定
+\end{itemize}
+
+仅当测量结果满足本方案可比性与不确定度要求时，
+方可作为工程决策依据。
+
+
+\appendix
+\section{污染测量影响因子检查表（Checklist）}
+
+本附录用于在污染测量实验前、实验中及实验后，对影响测量结果的关键工程因素进行系统性检查，
+以降低实验不确定性，提高数据可信度与可复现性。
+
+\subsection{工装与安装条件（Fixture \& Mechanical）}
+
+\begin{longtable}{p{5cm} p{2cm} p{2cm} p{4cm}}
+\hline
+检查项 & 是 / 否 & 不适用 & 备注说明 \\
+\hline
+法拉第杯 / QCM / 探针安装方向正确 & & & \\
+工装材料已确认低释气（不锈钢 / Mo / Al） & & & \\
+是否存在绝缘件（陶瓷 / PEEK）暴露于高能区 & & & \\
+真空电缆固定可靠，无机械应力 & & & \\
+工装是否经历清洗 / 烘烤处理 & & & \\
+\hline
+\end{longtable}
+
+\subsection{真空与环境条件（Vacuum \& Environment）}
+
+\begin{longtable}{p{5cm} p{2cm} p{2cm} p{4cm}}
+\hline
+检查项 & 是 / 否 & 不适用 & 备注说明 \\
+\hline
+基线真空度满足实验要求 & & & \\
+实验前已完成真空烘烤 / 除气 & & & \\
+残余气体谱中无异常峰（H$_2$O / HC） & & & \\
+实验期间真空波动在允许范围内 & & & \\
+环境温度 / 冷却条件稳定 & & & \\
+\hline
+\end{longtable}
+
+\subsection{采样与测量链路（Sampling \& Measurement）}
+
+\begin{longtable}{p{5cm} p{2cm} p{2cm} p{4cm}}
+\hline
+检查项 & 是 / 否 & 不适用 & 备注说明 \\
+\hline
+测量位置代表真实污染源 & & & \\
+采样孔 / 视场未被遮挡 & & & \\
+测量时间与工艺阶段匹配 & & & \\
+背景信号已提前记录 & & & \\
+信号未进入饱和区 & & & \\
+\hline
+\end{longtable}
+
+\subsection{ 传感器与仪器状态（Sensor \& Instrument）}
+
+\begin{longtable}{p{5cm} p{2cm} p{2cm} p{4cm}}
+\hline
+检查项 & 是 / 否 & 不适用 & 备注说明 \\
+\hline
+传感器工作在推荐量程 & & & \\
+电噪声水平在可接受范围 & & & \\
+放大器 / 前端电子学配置正确 & & & \\
+仪器预热时间充足 & & & \\
+无已知硬件异常或报警 & & & \\
+\hline
+\end{longtable}
+
+\subsection{ 数据采集与算法（DAQ \& Algorithm）}
+
+\begin{longtable}{p{5cm} p{2cm} p{2cm} p{4cm}}
+\hline
+检查项 & 是 / 否 & 不适用 & 备注说明 \\
+\hline
+采样频率满足动态过程需求 & & & \\
+数据滤波算法已说明参数 & & & \\
+背景扣除方法一致 & & & \\
+积分 / 平均窗口设置合理 & & & \\
+原始数据已完整保存 & & & \\
+\hline
+\end{longtable}
+
+\subsection{ 校准与复现性（Calibration \& Repeatability）}
+
+\begin{longtable}{p{5cm} p{2cm} p{2cm} p{4cm}}
+\hline
+检查项 & 是 / 否 & 不适用 & 备注说明 \\
+\hline
+传感器在有效校准周期内 & & & \\
+校准条件与实验条件一致 & & & \\
+是否进行过重复实验 & & & \\
+不同批次结果一致性可接受 & & & \\
+与其他量测手段结果可对标 & & & \\
+\hline
+\end{longtable}
+
+\subsection{ 异常与偏差记录（Deviation Log）}
+
+\begin{longtable}{p{3cm} p{4cm} p{4cm} p{3cm}}
+\hline
+发生阶段 & 异常描述 & 处理措施 & 责任人 \\
+\hline
+ & & & \\
+ & & & \\
+\hline
+\end{longtable}
+
+
+
+% ==================================================
+% --- 信号解耦算法模块 ---工程参考实现（非执行代码）
+%\section{多污染类型信号解耦算法 (De-coupling Algorithm)}
+% ==================================================
+
+%在复杂工况下，单一的频率曲线无法直接反映真实的沉积速率。系统需执行以下算法流程进行信号解耦：
+%
+%
+%
+%\subsection{算法执行逻辑}
+%\begin{enumerate}[label=\alph*.]
+%    \item \textbf{热漂移补偿}：利用预热阶段标定的热敏感系数 $\kappa = \partial f / \partial T$，根据实时温度传感器反馈，计算并扣除 $\Delta f_{therm}$。
+%    \item \textbf{离子/中性粒子解耦}：
+%    \begin{itemize}
+%        \item 结合 Faraday Cup 测得的离子电流 $I_i$，计算溅射贡献项 $\Delta f_{sput} \propto \int I_i \cdot Y(\epsilon) dt$（其中 $Y$ 为溅射产额）。
+%        \item 从总信号中减去溅射项，提取纯沉积项 $\Delta f_{dep}$。
+%    \end{itemize}
+%    \item \textbf{动态斜率分析}：对修正后的曲线进行滑动平均滤波，提取稳态沉积速率 $R_{dep} = \frac{d(\Delta m)}{dt}$。
+%\end{enumerate}
+%
+%\subsection{算法判定矩阵}
+%\begin{table}[H]
+%\centering
+%\small
+%\renewcommand{\arraystretch}{1.3}
+%\begin{tabular}{|l|c|l|}
+%\hline
+%\rowcolor{blue!5} \textbf{特征表现} & \textbf{占主导的污染类型} & \textbf{物理含义} \\ \hline
+%$\Delta f$ 持续下降且线性 & 中性蒸汽沉积 & 金属蒸汽（如 \ce{Sn}）稳定积聚 \\ \hline
+%$\Delta f$ 出现向上突跳 & 离子溅射主导 & 高能粒子能量超过晶片溅射阈值 \\ \hline
+%$\Delta f$ 随光闸开关同步波动 & 辐射热效应 & 冷却系统功率不足或热隔绝失效 \\ \hline
+%\end{tabular}
+%\end{table}
+
+%import numpy as np
+%
+%def qcm_analysis_with_uncertainty(f_raw, temp, ions, params, errs):
+%    """
+%    带误差传播的 QCM 解耦算法
+%    errs: 包含各传感器标准差的字典, e.g., {'f': 0.1, 't': 0.05, 'ion': 0.2}
+%    """
+%    # 核心常数
+%    C = params['c_material']
+%    K = params['kappa']
+%    Y = params['sputter_yield']
+%    Cs = params['c_sput']
+%    
+%    # 1. 信号解耦计算 (同前)
+%    # m = -C * ( (f_raw - f0) - K*(T - T0) + sum(I*Y*Cs*dt) )
+%    # 为简化演示，计算单点沉积质量相对于初始态的增量
+%    df = f_raw - f_raw[0]
+%    dt_temp = temp - temp[0]
+%    
+%    # 计算修正后的频率增量
+%    f_corr = df - K * dt_temp + (ions * Y * Cs * 1.0) # 假设 dt=1s
+%    mass = -C * f_corr
+%    
+%    # 2. 误差传播计算 (Uncertainty Propagation)
+%    # 基于方差合成定律: u_m^2 = (dm/df)^2 * u_f^2 + (dm/dT)^2 * u_T^2 + ...
+%    
+%    dm_df = -C
+%    dm_dT = C * K
+%    dm_dI = -C * Y * Cs
+%    
+%    # 合成标准不确定度
+%    u_mass = np.sqrt(
+%        (dm_df)**2 * errs['f']**2 + 
+%        (dm_dT)**2 * errs['t']**2 + 
+%        (dm_dI)**2 * errs['ion']**2
+%    )
+%    
+%    return mass, u_mass
+%
+%# --- 归档例化参数 ---
+%params = {'kappa': -1.5, 'sputter_yield': 0.05, 'c_sput': 10.2, 'c_material': 12.3}
+%# 定义传感器精度 (依据设备说明书)
+%sensor_errors = {
+%    'f': 0.05,   # QCM 频率稳定度 (Hz)
+%    't': 0.1,    # 温度传感器精度 (K)
+%    'ion': 0.01  # 法拉第杯电流精度 (uA)
+%}
+%
+%# 示例计算
+%m, u_m = qcm_analysis_with_uncertainty(
+%    np.array([6000000, 5999998]), 
+%    np.array([22.0, 22.5]), 
+%    np.array([5.0, 5.1]), 
+%    params, sensor_errors
+%)
+%
+%print(f"沉积质量: {m[-1]:.2f} +/- {u_m[-1]:.2f} ng/cm2")
+
+\end{document}
